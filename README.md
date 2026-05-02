@@ -2,6 +2,10 @@
 
 Before you tweet your launch — run these 47 checks. Same patterns behind the Lovable RLS CVE (170 apps, March 2025) and the Moltbook leak (1.5M API tokens, Feb 2026).
 
+> **Want the full kit?** 50 audit skills, 15 .cursorrules, 5 MCP configs, 30 adversarial review prompts, 10 case studies. 5-minute install. **First 10 buyers $39, then $79.**
+>
+> → **[rishabhvaai.gumroad.com/l/plddbd](https://rishabhvaai.gumroad.com/l/plddbd)**
+
 ---
 
 91.5% of vibe-coded apps shipped in Q1 2026 had at least one critical vulnerability. That's from an Escape.tech audit of 5,600 real apps, not a made-up number. 1 in 4 had a Stripe or OpenAI key sitting in client-side JavaScript. This is a checklist of 47 specific, testable items. Each one maps to a real incident pattern. If you can tick all 47, ship. If you can't, fix what's blocking you.
