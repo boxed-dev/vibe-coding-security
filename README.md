@@ -138,7 +138,7 @@ Also included: 15 Cursor rules, 5 MCP server configs, 4 checklists, 30 adversari
 
 No SaaS. No subscription. Markdown files that live in your repo.
 
-**$39 for the first 10 buyers, then $79. → [Gumroad link]**
+**$39 for the first 10 buyers, then $79. → [rishabhvaai.gumroad.com/l/plddbd](https://rishabhvaai.gumroad.com/l/plddbd)**
 
 ---
 
