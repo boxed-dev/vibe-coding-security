@@ -1,8 +1,8 @@
 # Vibe Coding Security
 
-Before you tweet your launch — run these 47 checks. Same patterns behind the Lovable RLS CVE (170 apps, March 2025) and the Moltbook leak (1.5M API tokens, Feb 2026).
+Before you tweet your launch. Run these 47 checks. Same patterns behind the Lovable RLS CVE (170 apps, March 2025) and the Moltbook leak (1.5M API tokens, Feb 2026).
 
-> **Want the full kit?** 50 audit skills, 15 .cursorrules, 5 MCP configs, 30 adversarial review prompts, 10 case studies. 5-minute install. **First 10 buyers $39, then $79.**
+> **Want the full kit?** 50 audit skills, 15 .cursorrules, 1 MCP config + 4 CLI recipes, 30 adversarial review prompts, 10 case studies. 5-minute install. **$10 flat.**
 >
 > → **[rishabhvaai.gumroad.com/l/plddbd](https://rishabhvaai.gumroad.com/l/plddbd)**
 
@@ -18,7 +18,7 @@ Not a SaaS. Not a scanner. A flat list you run through before you push to prod.
 
 **You're 30 minutes from shipping. Stop. Run this first.**
 
-Recent audit of 5,600 AI-generated apps (Escape.tech, Q1 2026) shows **91.5% contain at least one critical vulnerability**. The Lovable RLS vulnerability alone (CVE-2025-48757, March 2025) exposed 170+ production apps. Moltbook exposed 1.5M user tokens in February 2026. These weren't edge cases — they were mainstream launches.
+Recent audit of 5,600 AI-generated apps (Escape.tech, Q1 2026) shows **91.5% contain at least one critical vulnerability**. The Lovable RLS vulnerability alone (CVE-2025-48757, March 2025) exposed 170+ production apps. Moltbook exposed 1.5M user tokens in February 2026. These weren't edge cases. They were mainstream launches.
 
 This checklist groups 47 specific, testable items across auth, secrets, APIs, databases, frontend, and deployment. **If you cannot tick all 47, do not ship.**
 
@@ -61,8 +61,8 @@ This checklist groups 47 specific, testable items across auth, secrets, APIs, da
 ### Database (6 items)
 
 - [ ] **26.** RLS is ENFORCED on all tables. The anon role cannot SELECT/INSERT/UPDATE/DELETE on any table without an explicit policy granting it.
-- [ ] **27.** Public anon role has zero default permissions. Policies grant only what's needed — read-only on public lists, never write.
-- [ ] **28.** Service-role key is used ONLY in server-side code. Verify: `grep -r "service_role" src/` — should return zero results in frontend files.
+- [ ] **27.** Public anon role has zero default permissions. Policies grant only what's needed. Read-only on public lists, never write.
+- [ ] **28.** Service-role key is used ONLY in server-side code. Verify: `grep -r "service_role" src/`. Should return zero results in frontend files.
 - [ ] **29.** User data isolation: queries always filter by `auth.uid()` or `team_id`. No query returns all records across all users.
 - [ ] **30.** Soft deletes (is_deleted flag) or archive tables prevent accidental data loss. Hard deletes are logged with actor + timestamp.
 - [ ] **31.** Database backups exist and are tested. You have verified you can restore from backup before this launch.
@@ -80,7 +80,7 @@ This checklist groups 47 specific, testable items across auth, secrets, APIs, da
 
 ### Deployment (8 items)
 
-- [ ] **40.** Deployment config explicitly separates environment variables — public vars (NEXT_PUBLIC_*) vs server secrets.
+- [ ] **40.** Deployment config explicitly separates environment variables. Public vars (NEXT_PUBLIC_*) vs server secrets.
 - [ ] **41.** NODE_ENV=production is set in all production builds. Verify in deployment logs.
 - [ ] **42.** Application monitoring (Sentry, LogRocket, etc.) is enabled and configured to sanitize sensitive data before sending.
 - [ ] **43.** Error tracking does NOT send user session tokens, passwords, API keys, or PII in error payloads. Audit your Sentry/LogRocket config.
@@ -107,11 +107,11 @@ These skills are in `5-free-skills/` in this repo. Drop them into `.claude/skill
 
 | Skill | What it does |
 |---|---|
-| `5-free-skills/audit-supabase-rls.md` | Runs SQL against your database and tells you exactly which tables are unprotected — the CVE-2025-48757 check |
+| `5-free-skills/audit-supabase-rls.md` | Runs SQL against your database and tells you exactly which tables are unprotected. The CVE-2025-48757 check |
 | `5-free-skills/find-exposed-env-vars.md` | Greps your build output for secrets that NEXT_PUBLIC_ dragged into client JS |
 | `5-free-skills/audit-prompt-injection-vectors.md` | Finds every place user input reaches an LLM call without a boundary |
 | `5-free-skills/audit-rate-limiting.md` | Checks whether your auth routes actually reject after N attempts |
-| `5-free-skills/find-xss-react.md` | Finds dangerouslySetInnerHTML and unsanitized output — 86% of AI-generated code fails this |
+| `5-free-skills/find-xss-react.md` | Finds dangerouslySetInnerHTML and unsanitized output , 86% of AI-generated code fails this |
 
 ---
 
@@ -138,11 +138,11 @@ This also isn't a substitute for a professional pentest if you're handling healt
 
 The 47-item checklist is free. The vault has 50 skills across 5 attack surfaces, including 12 that are specific to AI and LLM apps: prompt injection, MCP server security, agent permission escalation, vector DB isolation, RAG data leakage, system prompt extraction.
 
-Also included: 15 Cursor rules, 5 MCP server configs, 4 checklists, 30 adversarial review prompts, and 10 case studies with full root-cause analysis (including PocketOS, where a Cursor + Claude Opus 4.6 agent deleted a production database and all backups in 9 seconds due to an unscoped Railway token).
+Also included: 15 Cursor rules, 1 MCP config (Semgrep) + 4 CLI integration recipes (gitleaks, npm-audit, Supabase RLS check, prompt-injection fuzzer), 4 checklists, 30 adversarial review prompts, and 10 case studies with full root-cause analysis (including PocketOS, where a Cursor + Claude Opus 4.6 agent deleted a production database and all backups in 9 seconds due to an unscoped Railway token).
 
 No SaaS. No subscription. Markdown files that live in your repo.
 
-**$39 for the first 10 buyers, then $79. → [rishabhvaai.gumroad.com/l/plddbd](https://rishabhvaai.gumroad.com/l/plddbd)**
+**$10 flat. → [rishabhvaai.gumroad.com/l/plddbd](https://rishabhvaai.gumroad.com/l/plddbd)**
 
 ---
 

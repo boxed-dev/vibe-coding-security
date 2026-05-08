@@ -15,50 +15,50 @@ No rate limit on `/api/login` means an attacker can try every password in a leak
 ## Detection steps
 
 1. **Find auth-related endpoints:**
-   ```bash
-   grep -rE "api/auth|api/login|api/register|api/forgot|api/reset|api/otp" \
-     --include="*.ts" --include="*.js" | head -20
-   ```
+ ```bash
+ grep -rE "api/auth|api/login|api/register|api/forgot|api/reset|api/otp" \
+ --include="*.ts" --include="*.js" | head -20
+ ```
 
 2. **Check for rate limiting middleware/decorator:**
-   ```bash
-   grep -rE "rateLimit|RateLimit|Ratelimit|throttle|limiter" \
-     --include="*.ts" | grep -v "test"
-   ```
-   If auth endpoints exist but no rate limiting found, flag as CRITICAL.
+ ```bash
+ grep -rE "rateLimit|RateLimit|Ratelimit|throttle|limiter" \
+ --include="*.ts" | grep -v "test"
+ ```
+ If auth endpoints exist but no rate limiting found, flag as CRITICAL.
 
 3. **Audit Upstash/Vercel rate limit configuration:**
-   ```bash
-   grep -rE "Ratelimit|upstash" --include="*.ts" \
-     -A 5 | grep -E "requests|window|interval"
-   ```
-   Check for: `new Ratelimit({ requests: 5, window: '1 m' })`.
+ ```bash
+ grep -rE "Ratelimit|upstash" --include="*.ts" \
+ -A 5 | grep -E "requests|window|interval"
+ ```
+ Check for: `new Ratelimit({ requests: 5, window: '1 m' })`.
 
 4. **Check rate limit scope (per-IP vs per-user):**
-   ```bash
-   grep -B 5 -A 5 "rateLimit\|Ratelimit" --include="*.ts" \
-     | grep -E "ip|userId|identifier|key"
-   ```
-   Should be per-IP for login, per-user for forgot-password.
+ ```bash
+ grep -B 5 -A 5 "rateLimit\|Ratelimit" --include="*.ts" \
+ | grep -E "ip|userId|identifier|key"
+ ```
+ Should be per-IP for login, per-user for forgot-password.
 
 5. **Look for response status on rate limit hit:**
-   ```bash
-   grep -E "429|too many requests|rate.*limit" \
-     --include="*.ts" -i
-   ```
-   Should return HTTP 429 (Too Many Requests).
+ ```bash
+ grep -E "429|too many requests|rate.*limit" \
+ --include="*.ts" -i
+ ```
+ Should return HTTP 429 (Too Many Requests).
 
 6. **Check environment variables:**
-   ```bash
-   grep -rE "RATELIMIT|RATE_LIMIT|THROTTLE" --include=".env*" \
-     | grep -v ".env.example"
-   ```
+ ```bash
+ grep -rE "RATELIMIT|RATE_LIMIT|THROTTLE" --include=".env*" \
+ | grep -v ".env.example"
+ ```
 
 ## Severity rubric
 
-- **CRITICAL** — No rate limiting on /api/login, /api/auth, /api/forgot-password. Unlimited requests per second. No distinction between IP/user scope. Returns 200 on every request (no rejection).
-- **HIGH** — Rate limit exists but threshold too high (>100 req/min). No per-IP tracking. Same limit for all auth endpoints. Returns 200 on rate limit hit (should be 429).
-- **MEDIUM** — Rate limit per-endpoint but centralized (doesn't account for endpoint sensitivity). Limit reset logic has gaps. Monitoring/alerting not in place.
+- **CRITICAL**. No rate limiting on /api/login, /api/auth, /api/forgot-password. Unlimited requests per second. No distinction between IP/user scope. Returns 200 on every request (no rejection).
+- **HIGH**. Rate limit exists but threshold too high (>100 req/min). No per-IP tracking. Same limit for all auth endpoints. Returns 200 on rate limit hit (should be 429).
+- **MEDIUM**. Rate limit per-endpoint but centralized (doesn't account for endpoint sensitivity). Limit reset logic has gaps. Monitoring/alerting not in place.
 
 ## Remediation
 
@@ -69,39 +69,39 @@ import { Redis } from '@upstash/redis';
 
 const redis = Redis.fromEnv();
 const ratelimit = new Ratelimit({
-  redis,
-  requests: 5,
-  window: '15 m',
+ redis,
+ requests: 5,
+ window: '15 m',
 });
 
 export async function POST(req: Request) {
-  // Get client IP
-  const ip = req.headers.get('x-forwarded-for') || 'unknown';
-  
-  // Rate limit by IP
-  const { limit, reset, remaining } = await ratelimit.limit(ip);
-  
-  if (!limit) {
-    return new Response(
-      JSON.stringify({ error: 'Too many login attempts' }),
-      {
-        status: 429,
-        headers: {
-          'Retry-After': Math.ceil(reset / 1000).toString(),
-        },
-      }
-    );
-  }
-  
-  // Process login
-  const { email, password } = await req.json();
-  
-  // ... authentication logic
-  
-  return new Response(
-    JSON.stringify({ success: true }),
-    { status: 200 }
-  );
+ // Get client IP
+ const ip = req.headers.get('x-forwarded-for') || 'unknown';
+ 
+ // Rate limit by IP
+ const { limit, reset, remaining } = await ratelimit.limit(ip);
+ 
+ if (!limit) {
+ return new Response(
+ JSON.stringify({ error: 'Too many login attempts' }),
+ {
+ status: 429,
+ headers: {
+ 'Retry-After': Math.ceil(reset / 1000).toString(),
+ },
+ }
+ );
+ }
+ 
+ // Process login
+ const { email, password } = await req.json();
+ 
+ // ... authentication logic
+ 
+ return new Response(
+ JSON.stringify({ success: true }),
+ { status: 200 }
+ );
 }
 ```
 
@@ -114,34 +114,34 @@ import { createClient } from 'redis';
 const redisClient = createClient();
 
 const loginLimiter = rateLimit({
-  store: new RedisStore({
-    client: redisClient,
-    prefix: 'login-limit:',
-  }),
-  keyGenerator: (req) => req.ip,  // Per-IP
-  windowMs: 15 * 60 * 1000,       // 15 minutes
-  max: 5,                          // 5 attempts
-  message: 'Too many login attempts',
-  standardHeaders: true,           // Send RateLimit-* headers
-  legacyHeaders: false,
+ store: new RedisStore({
+ client: redisClient,
+ prefix: 'login-limit:',
+ }),
+ keyGenerator: (req) => req.ip, // Per-IP
+ windowMs: 15 * 60 * 1000, // 15 minutes
+ max: 5, // 5 attempts
+ message: 'Too many login attempts',
+ standardHeaders: true, // Send RateLimit-* headers
+ legacyHeaders: false,
 });
 
 const forgotPasswordLimiter = rateLimit({
-  store: new RedisStore({
-    client: redisClient,
-    prefix: 'forgot-limit:',
-  }),
-  keyGenerator: (req) => req.body.email,  // Per-email
-  windowMs: 60 * 60 * 1000,               // 1 hour
-  max: 3,                                  // 3 attempts
+ store: new RedisStore({
+ client: redisClient,
+ prefix: 'forgot-limit:',
+ }),
+ keyGenerator: (req) => req.body.email, // Per-email
+ windowMs: 60 * 60 * 1000, // 1 hour
+ max: 3, // 3 attempts
 });
 
 app.post('/api/login', loginLimiter, async (req, res) => {
-  // Login logic
+ // Login logic
 });
 
 app.post('/api/forgot-password', forgotPasswordLimiter, async (req, res) => {
-  // Reset logic
+ // Reset logic
 });
 ```
 
@@ -152,72 +152,72 @@ import { Redis } from '@upstash/redis';
 const redis = Redis.fromEnv();
 
 export async function checkRateLimit(
-  identifier: string,
-  endpoint: string,
-  limit: number,
-  windowMinutes: number
+ identifier: string,
+ endpoint: string,
+ limit: number,
+ windowMinutes: number
 ) {
-  const key = `ratelimit:${endpoint}:${identifier}`;
-  const current = await redis.incr(key);
-  
-  if (current === 1) {
-    // First request, set expiry
-    await redis.expire(key, windowMinutes * 60);
-  }
-  
-  if (current > limit) {
-    return {
-      allowed: false,
-      remaining: 0,
-      resetIn: await redis.ttl(key),
-    };
-  }
-  
-  return {
-    allowed: true,
-    remaining: limit - current,
-  };
+ const key = `ratelimit:${endpoint}:${identifier}`;
+ const current = await redis.incr(key);
+ 
+ if (current === 1) {
+ // First request, set expiry
+ await redis.expire(key, windowMinutes * 60);
+ }
+ 
+ if (current > limit) {
+ return {
+ allowed: false,
+ remaining: 0,
+ resetIn: await redis.ttl(key),
+ };
+ }
+ 
+ return {
+ allowed: true,
+ remaining: limit - current,
+ };
 }
 
 // Usage in handler
 export async function POST(req: Request) {
-  const ip = req.headers.get('x-forwarded-for') || 'unknown';
-  const rateCheck = await checkRateLimit(ip, '/api/login', 5, 15);
-  
-  if (!rateCheck.allowed) {
-    return new Response(
-      JSON.stringify({ error: 'Too many attempts' }),
-      { status: 429 }
-    );
-  }
-  
-  // ... rest of handler
+ const ip = req.headers.get('x-forwarded-for') || 'unknown';
+ const rateCheck = await checkRateLimit(ip, '/api/login', 5, 15);
+ 
+ if (!rateCheck.allowed) {
+ return new Response(
+ JSON.stringify({ error: 'Too many attempts' }),
+ { status: 429 }
+ );
+ }
+ 
+ // ... rest of handler
 }
 ```
 
 **Multi-Endpoint Strategy:**
 ```ts
 const RATE_LIMIT_CONFIG = {
-  '/api/login': {
-    windowMinutes: 15,
-    max: 5,
-    scope: 'ip',  // Per IP
-  },
-  '/api/forgot-password': {
-    windowMinutes: 60,
-    max: 3,
-    scope: 'email',  // Per email
-  },
-  '/api/register': {
-    windowMinutes: 60,
-    max: 5,
-    scope: 'ip',
-  },
-  '/api/verify-otp': {
-    windowMinutes: 1,
-    max: 3,
-    scope: 'ip+email',
-  },
+ '/api/login': {
+ windowMinutes: 15,
+ max: 5,
+ scope: 'ip', // Per IP
+ },
+ '/api/forgot-password': {
+ windowMinutes: 60,
+ max: 3,
+ scope: 'email', // Per email
+ },
+ '/api/register': {
+ windowMinutes: 60,
+ max: 5,
+ scope: 'ip',
+ },
+ '/api/verify-otp': {
+ windowMinutes: 1,
+ max: 3,
+ scope: 'ip+email',
+ },
 };
 ```
 
