@@ -76,7 +76,7 @@ Either mistake alone would have been survivable. The anon key in client JS with 
  # Deletes all conversations (availability impact)
  ```
 
-## How Ship-Safe Vault catches this
+## How PreLaunch Vault catches this
 
 - **`skills/secrets/find-exposed-env-vars.md`**. Detects Supabase anon_key hardcoded in JavaScript bundles. Would flag the exact line number and recommend moving to `.env.local` or environment-injected values.
 
