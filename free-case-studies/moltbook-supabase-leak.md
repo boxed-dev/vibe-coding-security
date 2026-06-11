@@ -4,9 +4,9 @@
 
 ## What happened
 
-Moltbook was an AI agent collaboration platform built on Lovable and Supabase. In February 2026, Wiz researchers found the database wide open: 1.5 million API authentication tokens, 35,000 user email addresses, and 47 GB of private agent conversation history. All queryable with a single curl request.
+Moltbook was an AI agent collaboration platform built on Lovable and Supabase. In late January and early February 2026, days after launch, Wiz researcher Gal Nagli found the database wide open: 1.5 million API authentication tokens, 35,000 user email addresses, and roughly 4,060 private agent direct messages. All queryable with a single curl request.
 
-The breach had been sitting there for 8 months. No alerts. No anomaly detection. Wiz notified Moltbook, who patched within 6 hours. By then the data had already moved.
+The app was only days old when Wiz found it, which is its own lesson — a brand-new launch can be wide open from minute one. Wiz notified Moltbook, who patched in about 3.5 hours. Good response time. It doesn't undo the window, and a fast scanner pointed at a fresh launch doesn't need months.
 
 ## Root cause
 
@@ -65,7 +65,7 @@ Either mistake alone would have been survivable. The anon key in client JS with 
  -H "Authorization: Bearer eyJhbGc..." \
  > conversations.json
  
- # 47 GB of unencrypted chats, some with API keys in conversation context
+ # ~4,060 private agent DMs, some with API keys in conversation context
  ```
 
 7. **Attacker optionally inserts malicious data or deletes tables** (if UPDATE/DELETE is also enabled)
@@ -175,7 +175,7 @@ const testClient = createClient(
 
 If you store other people's API keys. OpenAI, Stripe, Anthropic, anything. Those rows need per-user RLS, full stop. An `api_tokens` table with no policies is not a database, it's a gift basket for whoever finds it first.
 
-The 8-month detection gap is the part worth sitting with. Moltbook had no monitoring that flagged bulk reads across their `api_tokens` table. A single query returning 1.5 million rows is not normal application behavior. If your database has no alerting on query volume or row counts, you also won't know when you're being exfiltrated.
+The missing detection is the part worth sitting with. Moltbook had no monitoring that flagged bulk reads across their `api_tokens` table. A single query returning 1.5 million rows is not normal application behavior. Whether a database is exposed for eight months or eight hours, if you have no alerting on query volume or row counts, you won't know when you're being exfiltrated — and an attacker scanning fresh launches doesn't need months.
 
 The anon key in client JS is not the lesson here. That's fine. Use environment variables anyway, but the anon key is public by design. The lesson is that RLS is not an advanced feature you add later. It's the thing that makes Supabase's entire public-key model safe to use. Without it, you've built a database with a sign on the front that says "please take what you need."
 

@@ -10,7 +10,7 @@ severity: critical
 
 ## Why this matters
 
-Supabase ships with RLS off. That's not a bug. It's a deliberate default so you can prototype without writing policies first. The problem is that Lovable, v0, and Bolt generate apps with that default intact and then deploy them. CVE-2025-48757 (March 2025, CVSS 9.3) is what happens next: 170+ production apps with every table world-readable via the public anon key. The Moltbook incident eight months later , 1.5M API tokens, 35K emails, 47 GB of conversation history. Was the same mistake on a larger dataset. 70% of audited vibe-coded apps still have RLS completely disabled. The anon key is public by design. Your RLS policies are what stand between that key and your users' data.
+Supabase ships with RLS off. That's not a bug. It's a deliberate default so you can prototype without writing policies first. The problem is that Lovable, v0, and Bolt generate apps with that default intact and then deploy them. CVE-2025-48757 (disclosed May 2025, CVSS 9.3) is what happens next: in a sample of 1,645 Lovable apps, 170 had tables readable or writable through the public anon key — about one in ten. Moltbook (February 2026) was the same mistake on a larger dataset: 1.5M API tokens and 35K emails, pulled with a single curl. Escape.tech's Q1 2026 audit of 5,600+ vibe-coded apps found 58% had a critical vulnerability, and missing or broken RLS is one of the most common. The anon key is public by design. Your RLS policies are what stand between that key and your users' data.
 
 ## Detection steps
 
@@ -136,5 +136,5 @@ SELECT policyname, tablename, permissive FROM pg_policies WHERE schemaname = 'pu
 ## Reference
 - [CVE-2025-48757: Lovable RLS Misconfig](https://www.superblocks.com/blog/lovable-vulnerabilities)
 - [Moltbook: 1.5M tokens exposed](https://www.wiz.io/blog/exposed-moltbook-database-reveals-millions-of-api-keys)
-- [Escape.tech Q1 2026 audit: 70% RLS disabled](https://escape.tech)
+- [Escape.tech Q1 2026 audit: 5,600+ vibe-coded apps, 58% with a critical vuln](https://escape.tech/blog/methodology-how-we-discovered-vulnerabilities-apps-built-with-vibe-coding/)
 - [Supabase RLS Docs](https://supabase.com/docs/guides/auth/row-level-security)

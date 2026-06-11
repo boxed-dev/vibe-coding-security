@@ -10,7 +10,7 @@ severity: critical
 
 ## Why this matters
 
-`NEXT_PUBLIC_` is not a naming convention. It's a build instruction. Anything prefixed with it gets compiled directly into your client JavaScript. Publicly readable by anyone who opens DevTools. The Moltbook breach (February 2026) started exactly there: a Supabase key prefixed with `NEXT_PUBLIC_`, baked into the bundle, sitting in `main.{hash}.js` for anyone to grep. Combined with no RLS, that one prefix choice exposed 1.5M API tokens and 35K email addresses. 1 in 4 vibe-coded apps had a Stripe or OpenAI key in client-side JS (Escape.tech Q1 2026 audit). The key rotation you do after the fact doesn't undo 8 months of silent exfiltration.
+`NEXT_PUBLIC_` is not a naming convention. It's a build instruction. Anything prefixed with it gets compiled directly into your client JavaScript. Publicly readable by anyone who opens DevTools. The Moltbook breach (February 2026) is the cautionary tale: the Supabase publishable key sat in the client bundle for anyone to grep, and combined with no RLS that exposed 1.5M API tokens and 35K email addresses — pulled with a single curl. The anon/publishable key in client JS is fine *if RLS is on*; the danger is when a real secret rides along under the same `NEXT_PUBLIC_` prefix. Escape.tech's Q1 2026 audit of 5,600+ vibe-coded apps found 400+ live secrets — Stripe, OpenAI, and Supabase keys — sitting in frontend bundles. The key rotation you do after the fact doesn't undo the window where anyone could read them.
 
 See: https://www.wiz.io/blog/exposed-moltbook-database-reveals-millions-of-api-keys
 

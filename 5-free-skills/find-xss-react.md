@@ -10,7 +10,7 @@ severity: critical
 
 ## Why this matters
 
-React escapes text by default. The moment you use `dangerouslySetInnerHTML`, you've opted out of that. 86% of AI-generated code fails basic XSS prevention (Veracode, 2025). Partly because models reach for `dangerouslySetInnerHTML` whenever they need to render formatted content, and they don't add DOMPurify because nothing in the prompt asked for it. The Chat & Ask AI breach (February 2026) went that exact route: LLM output rendered straight to the DOM, no sanitization, 300M messages exposed because an attacker could inject `<script>` tags into chat content. If your app renders anything a user typed. Or anything an LLM generated from user input. And you're using `dangerouslySetInnerHTML`, check this first.
+React escapes text by default. The moment you use `dangerouslySetInnerHTML`, you've opted out of that. 86% of AI-generated code fails basic XSS prevention (Veracode, 2025). Partly because models reach for `dangerouslySetInnerHTML` whenever they need to render formatted content, and they don't add DOMPurify because nothing in the prompt asked for it. The risk compounds in AI apps: an LLM's output is untrusted input too. Rendering a model's response straight to the DOM (or anything it generated from user input) is the same XSS hole as rendering a raw user paste. If your app renders anything a user typed, or anything an LLM produced, and you're using `dangerouslySetInnerHTML`, check this first.
 
 ## Detection steps
 
@@ -137,6 +137,6 @@ function IframeViewer({ content }) {
 
 ## Reference
 - [Veracode: 86% XSS Prevention Failures](https://www.veracode.com/research)
-- [Chat & Ask AI Data Breach](https://www.malwarebytes.com/blog/news/2026/02/ai-chat-app-leak-exposes-300-million-messages-tied-to-25-million-users)
+- [OWASP LLM Top 10 2025 — Improper Output Handling](https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/)
 - [OWASP XSS Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
 - [DOMPurify Configuration](https://github.com/cure53/DOMPurify)
