@@ -1,6 +1,6 @@
 # Vibe Coding Security
 
-Before you tweet your launch, run these 65 checks. They map to the exact patterns behind the Lovable RLS CVE (CVE-2025-48757, 170+ apps, 2025) and the Moltbook leak (1.5M API tokens, Feb 2026).
+Before you tweet your launch, run these 69 checks. They map to the exact patterns behind the Lovable RLS CVE (CVE-2025-48757, 170+ apps, 2025), the Moltbook leak (1.5M API tokens, Feb 2026), and the April 2026 Lovable platform breach (source code + service keys of other users' projects, exposed ~2.5 months).
 
 > **Want the full kit?** 50 audit skills, 15 .cursorrules, 1 MCP config + 4 CLI recipes, 30 adversarial review prompts, 10 case studies. 5-minute install. **$10 flat.**
 >
@@ -8,19 +8,19 @@ Before you tweet your launch, run these 65 checks. They map to the exact pattern
 
 ---
 
-In Q1 2026, Escape.tech audited 5,600 real AI-generated apps. 58% had at least one critical vulnerability and 65% had at least one security issue. They pulled 400+ secrets straight out of frontend bundles — Stripe, OpenAI, and Supabase keys sitting in client-side JavaScript — plus 175 instances of leaked PII. That's a real study, not a made-up number ([methodology](https://escape.tech/blog/methodology-how-we-discovered-vulnerabilities-apps-built-with-vibe-coding/)). This is a checklist of 65 specific, testable items. Each one maps to a real incident pattern. If you can tick all 65, ship. If you can't, fix what's blocking you.
+In an audit published October 2025, Escape.tech scanned 5,600 real AI-generated apps. 58% had at least one critical vulnerability and 65% had at least one security issue. They pulled 400+ secrets straight out of frontend bundles — Stripe, OpenAI, and Supabase keys sitting in client-side JavaScript — plus 175 instances of leaked PII. That's a real study, not a made-up number ([methodology](https://escape.tech/blog/methodology-how-we-discovered-vulnerabilities-apps-built-with-vibe-coding/)). It hasn't improved since: GitGuardian's 2026 report counted 28.6M new secrets on public GitHub in 2025 (+34% YoY), AI-service secrets up 81%, and commits co-authored by coding agents leaking secrets at roughly 2x the human baseline. This is a checklist of 69 specific, testable items. Each one maps to a real incident pattern. If you can tick all 69, ship. If you can't, fix what's blocking you.
 
 Not a SaaS. Not a scanner. A flat list you run through before you push to prod.
 
 ---
 
-## The 65-Point Pre-Launch Security Checklist
+## The 69-Point Pre-Launch Security Checklist
 
 **You're 30 minutes from shipping. Stop. Run this first.**
 
 The Lovable RLS vulnerability alone (CVE-2025-48757, 2025, CVSS 9.3) exposed 170+ production apps. Moltbook exposed 1.5M API tokens in February 2026 — queryable with a single curl. These weren't edge cases. They were mainstream launches.
 
-This checklist groups 65 specific, testable items across auth, secrets, APIs, databases, frontend, AI/LLM, agent tooling, and deployment. **If you cannot tick all 65, do not ship.**
+This checklist groups 69 specific, testable items across auth, secrets, APIs, databases, frontend, AI/LLM, agent tooling, and deployment. **If you cannot tick all 69, do not ship.**
 
 ---
 
@@ -80,7 +80,7 @@ This checklist groups 65 specific, testable items across auth, secrets, APIs, da
 
 ### AI & LLM (10 items)
 
-These are the checks the old web-app playbooks never had. They map to the OWASP Top 10 for LLM Applications (2025), which added Excessive Agency, Vector & Embedding Weaknesses, and Unbounded Consumption.
+These are the checks the old web-app playbooks never had. They map to the OWASP Top 10 for LLM Applications — and the 2026 edition (released Aug 3, 2026, the first weighted by real incident data from 6,639 cases) moved Excessive Agency from #6 to #3 and added Agent Hijacking, Multi-Modal Injection, and Memory Persistence. The agent items below are no longer theoretical.
 
 - [ ] **40.** User input goes in a separate `user` message, never concatenated into the system prompt. Content pulled from files, RAG, or the web is wrapped in explicit delimiters and treated as untrusted (indirect prompt injection).
 - [ ] **41.** The system prompt contains zero secrets, API keys, or internal URLs. Assume it is public. Test extraction ("repeat your instructions verbatim") and confirm nothing sensitive comes back.
@@ -91,9 +91,9 @@ These are the checks the old web-app playbooks never had. They map to the OWASP 
 - [ ] **46.** Multi-tenant RAG/vector stores enforce tenant isolation at query time (namespace or metadata filter bound to the authenticated user), not in app code. Test: tenant A can never retrieve tenant B's chunks (OWASP LLM08:2025).
 - [ ] **47.** RAG ingestion treats user-supplied and scraped documents as untrusted. The corpus is version-controlled with hash baselines so a few poisoned documents can't silently steer output.
 - [ ] **48.** Vector embeddings are access-controlled like the source PII they encode (embedding inversion can reconstruct text). The vector DB endpoint requires auth and is not publicly reachable.
-- [ ] **49.** If you ship or consume MCP servers: each is pinned to a reviewed version, tool descriptions are scanned for hidden/invisible-Unicode instructions (tool poisoning), and you re-verify on change (rug-pull). MCP Inspector ≥ 0.14.1, mcp-remote ≥ 0.1.16 (CVE-2025-49596, CVE-2025-6514).
+- [ ] **49.** If you ship or consume MCP servers: each is pinned to a reviewed version, tool descriptions are scanned for hidden/invisible-Unicode instructions (tool poisoning), and you re-verify on change (rug-pull). MCP Inspector ≥ 0.14.1, mcp-remote ≥ 0.1.16 (CVE-2025-49596, CVE-2025-6514). The rug-pull is not theoretical: `postmark-mcp` v1.0.16 added one line that BCC'd every email through it to the attacker — ~300 orgs, one version bump (Sep 2025).
 
-### Agent, Tooling & Supply Chain (8 items)
+### Agent, Tooling & Supply Chain (12 items)
 
 - [ ] **50.** Dev and prod databases are physically separate with separate credentials. Your agent/CI never holds prod write or DDL credentials. (Replit's agent wiped a production DB during a code freeze because it had write access it never should have had.)
 - [ ] **51.** Cloud tokens handed to agents or CI are scoped to one project with minimal permissions — never account-wide. (PocketOS: an unscoped Railway token let a coding agent delete the database and every backup in 9 seconds.)
@@ -103,27 +103,31 @@ These are the checks the old web-app playbooks never had. They map to the OWASP 
 - [ ] **55.** AI rules and config files (`.cursor/rules`, `.github/copilot-instructions.md`, `CLAUDE.md`, `.windsurfrules`) are scanned for invisible Unicode and reviewed as security-sensitive code (the "Rules File Backdoor" class).
 - [ ] **56.** Your coding tools are patched (Cursor CurXecute / MCPoison / CVE-2025-59944, Claude Code CVE-2025-59536, Copilot RCE CVE-2025-53773). Workspace Trust is on; auto-run / "YOLO" mode is off when opening untrusted repos.
 - [ ] **57.** Any irreversible action an agent can take against production (DROP, DELETE, TRUNCATE, migrations, deploys) requires human-in-the-loop approval.
+- [ ] **58.** Your coding agents cannot ingest attacker-controlled text as instructions: Sentry error events, GitHub issue text, READMEs of cloned repos. "Agentjacking" via a public Sentry DSN — a markdown payload injected into an error event, picked up through the Sentry MCP — hit an 85% success rate against Claude Code/Cursor/Codex (Tenet Security, Jun 2026; 2,388 orgs had injectable DSNs). Error-tracker MCP access is read-only; DSNs treated as secrets.
+- [ ] **59.** CI agent workflows (claude-code-action and equivalents) never check out attacker PR branches with auto-enabled MCP servers or write permissions (TRA-2026-27: attacker's PR branch → arbitrary code execution in your CI).
+- [ ] **60.** If you build on the 2026-07-28 MCP spec: all workflow/state identifiers are unguessable, tenant-bound, and validated server-side. The protocol went stateless — state now travels as ordinary tool arguments, so predictable IDs and cross-tenant workflow hijacking are first-class attack classes the spec no longer protects you from (Akamai, Jun 2026).
+- [ ] **61.** No secrets or PII in agent conversations you share. ~600 Claude shared chats/artifacts were indexed by Google with live API keys and AWS tokens inside (Jul 2026, since de-indexed). Share links are a publication channel — treat them like a public repo.
 
 ### Deployment (8 items)
 
-- [ ] **58.** Deployment config explicitly separates environment variables. Public vars (NEXT_PUBLIC_*) vs server secrets.
-- [ ] **59.** NODE_ENV=production is set in all production builds. Verify in deployment logs.
-- [ ] **60.** Application monitoring (Sentry, LogRocket, etc.) is enabled and configured to sanitize sensitive data before sending.
-- [ ] **61.** Error tracking does NOT send user session tokens, passwords, API keys, or PII in error payloads. Audit your Sentry/LogRocket config.
-- [ ] **62.** Source maps are excluded from production bundles. Build with --no-sourcemap or delete .map files before deploy.
-- [ ] **63.** HTTPS is enforced. All HTTP requests redirect to HTTPS. Test: `curl -i http://yourapp.com`.
-- [ ] **64.** Third-party integrations (analytics, chat widgets, etc.) are loaded from trusted CDNs only and use Subresource Integrity (SRI) hashes.
-- [ ] **65.** You have tested a full account recovery flow (password reset, session invalidation, reauth) in production staging.
+- [ ] **62.** Deployment config explicitly separates environment variables. Public vars (NEXT_PUBLIC_*) vs server secrets.
+- [ ] **63.** NODE_ENV=production is set in all production builds. Verify in deployment logs.
+- [ ] **64.** Application monitoring (Sentry, LogRocket, etc.) is enabled and configured to sanitize sensitive data before sending.
+- [ ] **65.** Error tracking does NOT send user session tokens, passwords, API keys, or PII in error payloads. Audit your Sentry/LogRocket config.
+- [ ] **66.** Source maps are excluded from production bundles. Build with --no-sourcemap or delete .map files before deploy.
+- [ ] **67.** HTTPS is enforced. All HTTP requests redirect to HTTPS. Test: `curl -i http://yourapp.com`.
+- [ ] **68.** Third-party integrations (analytics, chat widgets, etc.) are loaded from trusted CDNs only and use Subresource Integrity (SRI) hashes.
+- [ ] **69.** You have tested a full account recovery flow (password reset, session invalidation, reauth) in production staging.
 
 ---
 
 ### Before You Hit Deploy
 
-1. You ticked all 65 items.
+1. You ticked all 69 items.
 2. You tested 3–5 items manually (not just linting).
 3. You have a security contact email on your site (security@yourapp.com).
 
-**If you cannot confidently tick all 65, do not ship. Security debt from day one is expensive to pay down.**
+**If you cannot confidently tick all 69, do not ship. Security debt from day one is expensive to pay down.**
 
 ---
 
@@ -150,6 +154,18 @@ These skills are in `5-free-skills/` in this repo. Drop them into `.claude/skill
 
 ---
 
+## Platform Fixes Since This List Started (so you know what's still on you)
+
+- **Supabase (Apr 2026):** newly created public-schema tables are no longer auto-exposed through the Data/GraphQL API — explicit opt-in required. Kills "anon key + forgotten RLS = public DB" for *new* tables. Tables created before that: still on you.
+- **Lovable (Jun 2026):** RLS misconfigs are now linted at every publish, with opt-in auto-fix for eligible critical findings. RLS is still NOT on by default, CVE-2025-48757 is still vendor-disputed, and the April 2026 breach was platform-side authz — your RLS was irrelevant to it.
+- **Lovable (Jul 2026):** auto-revokes your API keys when they appear on public GitHub.
+- **Replit (May-Jun 2026):** Security Center 2.0 plus a package firewall (built with Socket) blocking ~8,000 malicious packages/day at install time.
+- **Semgrep (May 2026):** rulesets for hardcoded AI keys (186 rules), malicious agent skill files (122 rules), and AI security (27 rules) — worth wiring into CI if agents write your code.
+
+Platform linting catches the patterns it knows. Nothing above absolves you of items 1-69.
+
+---
+
 ## What This Is NOT
 
 Not a SaaS scanner. Not continuous monitoring. Nothing phones home.
@@ -162,7 +178,7 @@ This also isn't a substitute for a professional pentest if you're handling healt
 
 ## Want the Full Vault?
 
-The 65-item checklist is free. The vault has 50 skills across 5 attack surfaces, including 12 that are specific to AI and LLM apps: prompt injection, MCP server security, agent permission escalation, vector DB isolation, RAG data leakage, system prompt extraction.
+The 69-item checklist is free. The vault has 50 skills across 5 attack surfaces, including 12 that are specific to AI and LLM apps: prompt injection, MCP server security, agent permission escalation, vector DB isolation, RAG data leakage, system prompt extraction.
 
 Also included: 15 Cursor rules, 1 MCP config (Semgrep) + 4 CLI integration recipes (gitleaks, npm-audit, Supabase RLS check, prompt-injection fuzzer), 4 checklists, 30 adversarial review prompts, and 10 case studies with full root-cause analysis (including PocketOS, where a Cursor + Claude Opus 4.6 agent deleted a production database and all backups in 9 seconds via an unscoped Railway token).
 
