@@ -137,11 +137,11 @@ These skills are in `5-free-skills/` in this repo. Drop them into `.claude/skill
 
 | Skill | What it does |
 |---|---|
-| `5-free-skills/audit-supabase-rls.md` | Runs SQL against your database and tells you exactly which tables are unprotected. The CVE-2025-48757 check |
-| `5-free-skills/find-exposed-env-vars.md` | Greps your build output for secrets that NEXT_PUBLIC_ dragged into client JS |
-| `5-free-skills/audit-prompt-injection-vectors.md` | Finds every place user input reaches an LLM call without a boundary |
-| `5-free-skills/audit-rate-limiting.md` | Checks whether your auth routes actually reject after N attempts |
-| `5-free-skills/find-xss-react.md` | Finds dangerouslySetInnerHTML and unsanitized output. 86% of AI-generated code fails this (Veracode, 2025) |
+| [`5-free-skills/audit-supabase-rls.md`](5-free-skills/audit-supabase-rls.md) | Runs SQL against your database and tells you exactly which tables are unprotected. The CVE-2025-48757 check |
+| [`5-free-skills/find-exposed-env-vars.md`](5-free-skills/find-exposed-env-vars.md) | Greps your build output for secrets that NEXT_PUBLIC_ dragged into client JS |
+| [`5-free-skills/audit-prompt-injection-vectors.md`](5-free-skills/audit-prompt-injection-vectors.md) | Finds every place user input reaches an LLM call without a boundary |
+| [`5-free-skills/audit-rate-limiting.md`](5-free-skills/audit-rate-limiting.md) | Checks whether your auth routes actually reject after N attempts |
+| [`5-free-skills/find-xss-react.md`](5-free-skills/find-xss-react.md) | Finds dangerouslySetInnerHTML and unsanitized output. 86% of AI-generated code fails this (Veracode, 2025) |
 
 ---
 
@@ -157,8 +157,8 @@ Plus the supply-chain incidents `npm audit` structurally cannot catch — chalk/
 
 | Case Study | What went wrong |
 |---|---|
-| `free-case-studies/cve-2025-48757-lovable-rls.md` | How 170+ Lovable apps shipped with RLS completely off — and the separate 2026 follow-up that exposed an EdTech platform's 18,697 student records |
-| `free-case-studies/moltbook-supabase-leak.md` | How Moltbook left 1.5M API tokens queryable with a single curl request |
+| [`free-case-studies/cve-2025-48757-lovable-rls.md`](free-case-studies/cve-2025-48757-lovable-rls.md) | How 170+ Lovable apps shipped with RLS completely off — and the separate 2026 follow-up that exposed an EdTech platform's 18,697 student records |
+| [`free-case-studies/moltbook-supabase-leak.md`](free-case-studies/moltbook-supabase-leak.md) | How Moltbook left 1.5M API tokens queryable with a single curl request |
 
 ---
 
