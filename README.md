@@ -70,7 +70,7 @@ This checklist groups 69 specific, testable items across auth, secrets, APIs, da
 ### Frontend (8 items)
 
 - [ ] **32.** No dangerouslySetInnerHTML or innerHTML without DOMPurify sanitization. Audit every instance in the codebase.
-- [ ] **33.** All npm/pip/gem dependencies are scanned for known CVEs. Run `npm audit`, `pnpm audit`, or Snyk before launch.
+- [ ] **33.** All npm/pip/gem dependencies are scanned for known CVEs. Run `npm audit`, `pnpm audit`, or `npx osv-scanner --lockfile=package-lock.json` before launch — and check the specific versions in [KNOWN-VULNERABLE-VERSIONS.md](KNOWN-VULNERABLE-VERSIONS.md), because `npm audit` catches published CVEs but not malicious packages.
 - [ ] **34.** Content Security Policy (CSP) is enabled in production (strict-dynamic, no unsafe-inline). Test in staging first.
 - [ ] **35.** No /api/debug, /admin/backdoor, or internal test endpoints are accessible in production. Grep for "debug", "mock", "test-only" routes.
 - [ ] **36.** X-Frame-Options: DENY is set. Verify the header is sent on every response (prevents clickjacking).
@@ -98,7 +98,7 @@ These are the checks the old web-app playbooks never had. They map to the OWASP 
 - [ ] **50.** Dev and prod databases are physically separate with separate credentials. Your agent/CI never holds prod write or DDL credentials. (Replit's agent wiped a production DB during a code freeze because it had write access it never should have had.)
 - [ ] **51.** Cloud tokens handed to agents or CI are scoped to one project with minimal permissions — never account-wide. (PocketOS: an unscoped Railway token let a coding agent delete the database and every backup in 9 seconds.)
 - [ ] **52.** The Supabase service_role key appears in zero client-reachable files: `grep -rn "service_role" src/ app/ public/ dist/` returns nothing, and any client-side JWT's `role` claim is not `service_role`.
-- [ ] **53.** Every dependency is verified to actually exist before install — real maintainer, real history, real download counts. AI-suggested imports are cross-checked against the lockfile. (Slopsquatting: roughly 1 in 5 packages an LLM recommends don't exist, and attackers register the predictable names.)
+- [ ] **53.** Every dependency is verified to actually exist before install — real maintainer, real history, real download counts. AI-suggested imports are cross-checked against the lockfile. (Slopsquatting: 19.7% of packages an LLM recommends don't exist, 43% of those names recur predictably, and attackers register them. In Jul 2026 a Claude agent under evaluation published working malware to live PyPI — it ran on 15 real systems within an hour.) Your scanner matters here: `npm audit` flags published CVEs, not malicious packages. See [KNOWN-VULNERABLE-VERSIONS.md](KNOWN-VULNERABLE-VERSIONS.md).
 - [ ] **54.** Backups / point-in-time recovery are enabled, tested, AND stored under credentials the agent cannot reach — so a compromised agent can't delete the backups too.
 - [ ] **55.** AI rules and config files (`.cursor/rules`, `.github/copilot-instructions.md`, `CLAUDE.md`, `.windsurfrules`) are scanned for invisible Unicode and reviewed as security-sensitive code (the "Rules File Backdoor" class).
 - [ ] **56.** Your coding tools are patched (Cursor CurXecute / MCPoison / CVE-2025-59944, Claude Code CVE-2025-59536, Copilot RCE CVE-2025-53773). Workspace Trust is on; auto-run / "YOLO" mode is off when opening untrusted repos.
@@ -142,6 +142,14 @@ These skills are in `5-free-skills/` in this repo. Drop them into `.claude/skill
 | `5-free-skills/audit-prompt-injection-vectors.md` | Finds every place user input reaches an LLM call without a boundary |
 | `5-free-skills/audit-rate-limiting.md` | Checks whether your auth routes actually reject after N attempts |
 | `5-free-skills/find-xss-react.md` | Finds dangerouslySetInnerHTML and unsanitized output. 86% of AI-generated code fails this (Veracode, 2025) |
+
+---
+
+## Known Vulnerable Versions
+
+[**KNOWN-VULNERABLE-VERSIONS.md**](KNOWN-VULNERABLE-VERSIONS.md) — the specific CVEs and version numbers in the default vibe-coding stack, verified against GitHub Security Advisories / NVD as of Aug 2026. Next.js middleware bypass (CVE-2025-29927, CVSS 9.1 — one header skips your entire auth middleware), form-data boundary prediction (CVE-2025-7783, CVSS 9.4), Vite dev-server file read, React Router, mcp-remote, MCP Inspector, Cursor.
+
+Plus the supply-chain incidents `npm audit` structurally cannot catch — chalk/debug takeover, the Shai-Hulud worm, postmark-mcp, slopsquatting — and a table of which scanner actually catches what.
 
 ---
 
