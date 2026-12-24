@@ -129,6 +129,8 @@ These are the checks the old web-app playbooks never had. They map to the OWASP 
 
 **If you cannot confidently tick all 69, do not ship. Security debt from day one is expensive to pay down.**
 
+**Optional local gate to catch regressions:** [Soloknuckle](https://github.com/z99wE/soloknuckle) (`npx -y soloknuckle check`, ISC) scans staged diffs for leaked secrets, risky patterns, and missing quality gates before commit/push, which helps enforce items like 52, 55, and 61. It is a deterministic hygiene gate, not a substitute for the manual checks above.
+
 ---
 
 ## 5 Free Sample Skills
